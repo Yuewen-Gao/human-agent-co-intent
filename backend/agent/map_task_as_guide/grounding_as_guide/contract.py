@@ -168,7 +168,6 @@ def parse_repair(raw: str, *, allow_r7: bool = False) -> dict[str, Any]:
 
 
 VALID_OUTCOME_CODES = frozenset({"O1", "O2", "O3", "O4"})
-EVIDENCE_LEVELS = ("E0", "E1", "E2", "E3", "E4")
 VALID_DETECTION_ACTIONS = frozenset({"merge", "new", "none"})
 
 
@@ -195,7 +194,6 @@ def parse_reconciliation(
                 continue
             outcomes[item_id] = {
                 "outcome": outcome,
-                "strength": raw_item.get("strength") if raw_item.get("strength") in EVIDENCE_LEVELS else "",
                 "evidence": str(raw_item.get("evidence", "")).strip(),
                 "resolution": str(raw_item.get("resolution", "")).strip() if outcome in ("O1", "O3") else "",
             }

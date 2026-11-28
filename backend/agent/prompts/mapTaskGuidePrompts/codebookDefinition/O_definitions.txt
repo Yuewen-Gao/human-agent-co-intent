@@ -4,7 +4,7 @@ Unit of analysis: a grounding/repair episode, not a single action. An episode be
 
 Boundary: misalignment means a failure of shared understanding. If both parties understand each other but prefer different strategies, priorities, or trade-offs, it is disagreement rather than misalignment. If disagreement emerges from an earlier misunderstanding, the earlier misunderstanding is the episode and the later state is its outcome.
 
-Code the status of the repair problem at episode closure. Outcome is not the repair strategy, the mental-model update relation, or overall task performance. Whether the repair problem is solved is a judgement of evidence: record the evidence strength (E0–E4, see Evidence Strength) as an evidence field rather than as an Outcome value. A visible correction of the shared artifact, such as a redrawn route segment, is an observable task action.
+Code the status of the repair problem at episode closure. Outcome is not the repair strategy, the mental-model update relation, or overall task performance. Whether the repair problem is solved is a judgement of evidence. A visible correction of the shared artifact, such as a redrawn route segment, is an observable task action.
 
 O1. solution
 Definition: The repair problem receives a solution, supported by sufficient positive evidence that collaborators can proceed on the repaired interpretation.

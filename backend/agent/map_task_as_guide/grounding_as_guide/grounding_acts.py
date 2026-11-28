@@ -54,18 +54,16 @@ R_HINT = {
 # How a reply carries out each repair strategy (definitions are in the R codebook).
 R_REALIZATION = {
     "R1": "Ask an open question that lets the partner say, in their own terms, what they understood or where their "
-          "result is. Do not offer candidates, and do not supply the reference the answer should use.",
+          "result is.",
     "R2": "Ask about the one missing or ambiguous component only, in terms the partner can check on their own side: "
           "a reference both have confirmed, or the partner's own words.",
-    "R3": "Offer one candidate built from established references and ask the partner to confirm or correct it; a bare "
-          "\"yes\" to it is weak evidence.",
+    "R3": "Offer one candidate built from established references and ask the partner to confirm or correct it.",
     "R4": "Replace the problematic expression with one built from references established as shared, or from the "
           "partner's own terms.",
     "R5": "State the candidate as provisional and invite the partner to accept, reject, or revise it.",
     "R6": "State the target relative to a named reference and the relation to it (for example, which side of it), "
           "not only \"near\" it; prefer references established as shared.",
-    "R7": "Ask the partner to show, in their own terms, how they carried out the repair; do not restate the repair "
-          "as a yes/no question.",
+    "R7": "Ask the partner to show, in their own terms, how they carried out the repair.",
 }
 EVIDENCE_NOTE = (
     "Evidence of understanding, with the least collaborative effort: when the partner's understanding of something "
@@ -107,8 +105,8 @@ def act_block(
         attempts = target_item["repair_attempts"]
         lines.append(f'Item history: repairs sent: {len(attempts)} (what was said last; check it against the map before reusing it: "{attempts[-1]["reply"]}").')
     if item_status:
-        lines.append(f"Item status from this turn's decision: {item_status.get('outcome')}, evidence "
-                     f"{item_status.get('strength') or '?'}: {item_status.get('evidence', '')}".rstrip())
+        lines.append(f"Item status from this turn's decision: {item_status.get('outcome')}: "
+                     f"{item_status.get('evidence', '')}".rstrip())
     lines.append(EVIDENCE_NOTE)
     if for_repair:
         lines.append("How to carry out each repair strategy (R):")

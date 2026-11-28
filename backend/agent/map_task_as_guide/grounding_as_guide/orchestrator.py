@@ -156,7 +156,6 @@ def _normalized_misalignment_item(value: Any) -> dict[str, Any] | None:
         # Derived: an item is closed once it has a closing O code.
         "status": "Resolved" if outcome else "Unresolved",
         "outcome": outcome,
-        "strength": str(value.get("strength") or ""),
         "resolution": str(value.get("resolution") or ""),
         "h_codes": _string_list(value.get("h_codes")),
         "w_codes": _string_list(value.get("w_codes")),
@@ -223,7 +222,6 @@ def open_misalignment_item(
         "id": _next_misalignment_id(history),
         "description": proposition.strip() or f"{h['h_code']}: {evidence or 'Observable misalignment detected.'}",
         "outcome": None,
-        "strength": "",
         "resolution": "",
         "h_codes": h_codes,
         "w_codes": w_codes,
@@ -252,9 +250,7 @@ def merge_misalignment_detection(
 
 
 def _apply_judgement(item: dict[str, Any], judgement: dict[str, Any]) -> None:
-    """Keep the latest strength on the item and log the whole judgement."""
-    if judgement.get("strength"):
-        item["strength"] = judgement["strength"]
+    """Log the whole judgement on the item."""
     item["evidence_log"].append({"timestamp": _now(), "kind": "judged", **judgement})
 
 
@@ -453,7 +449,6 @@ def _format_open_items(items: list[dict[str, Any]], current_grid: str | None = N
         lines.append(
             f"- {item['id']} | {item['description']} | H: {', '.join(item['h_codes']) or '-'}"
             f" | W: {', '.join(item['w_codes']) or '-'}"
-            f" | strength: {item['strength'] or 'not judged'}"
             f" | repairs sent: {len(attempts)} ({last_repair})"
             f"\n  Follower trajectory changes since last repair: {_trajectory_since_last_repair(item, current_grid)}"
             + (f"\n  Recent judgements: {_recent_judgements(item)}" if item["evidence_log"] else "")
@@ -469,9 +464,9 @@ def _recent_judgements(item: dict[str, Any], limit: int = 4) -> str:
         if kind in ("detected", "merged"):
             parts.append(f"{kind} {entry.get('h_code')}: {str(entry.get('evidence', ''))[:160]}")
         elif kind == "judged":
-            parts.append(f"judged {entry.get('outcome')} {entry.get('strength') or '?'}"
+            parts.append(f"judged {entry.get('outcome')}"
                          + f": {str(entry.get('evidence', ''))[:160]}")
-        elif kind == "outcome":  # judgements logged before evidence strength
+        elif kind == "outcome":  # judgements logged by an earlier version
             parts.append(f"outcome {entry.get('outcome')}: {str(entry.get('evidence', ''))[:160]}")
         elif kind == "reopened":
             parts.append(f"reopened after {entry.get('previous_outcome')}: the same problem came back")
@@ -511,7 +506,7 @@ def _item_rounds(
         else:
             event = "reopened" if item_id in closed_before else "opened"
         rounds.append({"id": item_id, "event": event, "outcome": judged.get("outcome"),
-                       "strength": judged.get("strength"), "acts": grouped.get(item_id, []),
+                       "acts": grouped.get(item_id, []),
                        "selected_acts": selected.get(item_id, [])})
     return rounds
 
@@ -704,9 +699,9 @@ def _decide_prompt(
         + grounding_acts.definitions_text()
         + "\n</GROUNDING ACT DEFINITIONS>\n\n<O CODEBOOK>\n"
         + definitions_for("O")
-        + "\n</O CODEBOOK>\n\n<EVIDENCE STRENGTH>\n"
-        + definitions_for("E")
-        + "\n</EVIDENCE STRENGTH>\n\n"
+        + "\n</O CODEBOOK>\n\n<WHEN EVIDENCE IS ENOUGH>\n"
+        + (_PROMPTS / "grounding_evidence_criterion.txt").read_text(encoding="utf-8").strip()
+        + "\n</WHEN EVIDENCE IS ENOUGH>\n\n"
         + _settled_block(session or {})
         + "\n\n<UNRESOLVED MISALIGNMENT ITEMS>\n"
         + (_format_open_items(open_items, current_trajectory_grid) if open_items else "- none")
@@ -726,8 +721,8 @@ def _decide_prompt(
 
 _DECISION_CONTRACT = (
     'Return one JSON object only:\n'
-    '{"items":[{"id":"open item id","outcome":"O1|O2|O3|O4","strength":"E0|E1|E2|E3|E4",'
-    '"evidence":"the strongest evidence type and what it showed",'
+    '{"items":[{"id":"open item id","outcome":"O1|O2|O3|O4",'
+    '"evidence":"what the partner\'s responses so far showed about this item",'
     '"resolution":"for O1/O3: what both now share that settles the problem (interpretation, map fact, or reference), in one sentence; otherwise empty"}],'
     '"detection":{"action":"merge|new|none","item_id":"open or recently closed item id for merge, otherwise empty",'
     '"proposition":"short disputed proposition for new, otherwise empty"},'
