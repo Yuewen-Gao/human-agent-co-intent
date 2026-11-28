@@ -58,7 +58,9 @@ def apply_maptask_ai_role_switch(found_session) -> None:
         return
     from config.grounding_treatment import maptask_agent_role
 
-    ai_role = maptask_agent_role()
+    interaction = found_session.get('interaction')
+    session_role = interaction.get('agentRole') if isinstance(interaction, dict) else None
+    ai_role = str(session_role).strip().lower() if str(session_role).strip().lower() in {'guide', 'follower'} else maptask_agent_role()
     human_role = 'guide' if ai_role == 'follower' else 'follower'
     for candidate in found_session.get('participants', []) or []:
         if not isinstance(candidate, dict):
@@ -1502,11 +1504,15 @@ def handle_public_session_login():
             created = False
             if not found_session:
                 from config.map_sets import link_map_set
-                from services.public_session_template import create_public_maptask_session
+                from services.public_session_template import create_public_maptask_session, link_condition
 
                 # The study link's map (W1 / W2) is read only when the session is created, so a reload or a
                 # return with the same key keeps the session's map; a missing or unknown value uses the default.
-                found_session = create_public_maptask_session(session_name, map_set=link_map_set(data.get('map')))
+                found_session = create_public_maptask_session(
+                    session_name,
+                    map_set=link_map_set(data.get('map')),
+                    study_condition=link_condition(data.get('cond')),
+                )
                 session_key = found_session['session_id']
                 session_module.commit_session(session_key, found_session)
                 created = True

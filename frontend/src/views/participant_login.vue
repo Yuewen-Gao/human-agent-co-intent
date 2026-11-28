@@ -59,6 +59,11 @@ const errorMessage = ref('')
 // True while logging in with the Prolific ID from the URL; a failure falls back to the form.
 const isAutoLogin = ref(false)
 
+function acceptedStudyParam(value, choices) {
+  const normalized = typeof value === 'string' ? value.trim().toUpperCase() : ''
+  return choices.includes(normalized) ? normalized : undefined
+}
+
 // Prolific adds ?PROLIFIC_PID=... to the study link: that ID is the session key, so the participant types nothing.
 onMounted(async () => {
   const pid = route.query.PROLIFIC_PID
@@ -88,7 +93,10 @@ const handleLogin = async () => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        session_key: sessionName.value.trim()
+        session_key: sessionName.value.trim(),
+        // These values are used only on first creation; returning to the same key keeps its stored assignment.
+        cond: acceptedStudyParam(route.query.cond, ['A', 'B', 'C', 'D']),
+        map: acceptedStudyParam(route.query.map, ['W1', 'W2'])
       })
     })
 
