@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 
 from functions import parse_iso_timestamp_utc
 from config.grounding_treatment import GROUNDING_TREATMENT, PLAIN_GUIDE_MAP_IMAGES, grounding_treatment_enabled
+from config.map_sets import session_map_differences
 import routes.session as session_module
 
 # Map Task Guide: besides partner messages, a periodic check runs this long after the
@@ -471,6 +472,7 @@ class AgentRunner:
                 )
                 if turn is None:
                     print('[AgentRunner] Grounding Follower unavailable; using the plain Follower path')
+                    self._record_grounding_fallback(session, session_key, 'follower')
                 else:
                     self._run_grounding_follower_turn(session, session_key, turn, follower_messages_seen, follower_changes)
                     return
@@ -499,6 +501,7 @@ class AgentRunner:
                 )
                 if decision is None:
                     print('[AgentRunner] Grounding pipeline unavailable; using normal Guide reply path')
+                    self._record_grounding_fallback(session, session_key, 'guide')
                 else:
                     record_judged_turn(session, turn_grid, turn_messages_seen, changes)
                     judged = True
@@ -721,6 +724,15 @@ class AgentRunner:
             'timestamp': datetime.now(timezone.utc).isoformat(),
             # Underscore keys are runtime-only (trace handles, map images) and stay out of the session.
             **{key: value for key, value in decision.items() if not key.startswith('_')},
+        })
+        session_module.commit_session(session_key, session)
+
+    def _record_grounding_fallback(self, session: Dict[str, Any], session_key: str, role: str) -> None:
+        # A grounding-condition turn that was answered by the plain agent instead; counted per
+        # session so the condition check can tell how much of a grounding session ran as plain.
+        session.setdefault('grounding_fallbacks', []).append({
+            'timestamp': datetime.now(timezone.utc).isoformat(),
+            'role': role,
         })
         session_module.commit_session(session_key, session)
 
@@ -1626,6 +1638,8 @@ Response:"""
 
         prompt = prompt.replace('{participant_role}', str(role))
         prompt = prompt.replace('{assigned_map}', map_display)
+        # How the two maps may differ follows the session's map set (H2: three differences; W1 / W2: one).
+        prompt = prompt.replace('{map_differences}', session_map_differences(session))
         return prompt
     
     def _read_document_content(self, filename: str) -> Optional[str]:

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict
 
+from config.map_sets import session_map_differences
 from routes.participant import get_value_from_session_params
 
 
@@ -180,6 +181,7 @@ def _replace_maptask(
 
     prompt = prompt.replace("{participant_role}", str(role))
     prompt = prompt.replace("{assigned_map}", map_display)
+    prompt = prompt.replace("{map_differences}", session_map_differences(session))
     return prompt
 
 

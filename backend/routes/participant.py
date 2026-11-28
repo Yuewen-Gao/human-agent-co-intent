@@ -1501,9 +1501,12 @@ def handle_public_session_login():
             session_key, found_session = find_session_by_identifier(session_name)
             created = False
             if not found_session:
+                from config.map_sets import link_map_set
                 from services.public_session_template import create_public_maptask_session
 
-                found_session = create_public_maptask_session(session_name)
+                # The study link's map (W1 / W2) is read only when the session is created, so a reload or a
+                # return with the same key keeps the session's map; a missing or unknown value uses the default.
+                found_session = create_public_maptask_session(session_name, map_set=link_map_set(data.get('map')))
                 session_key = found_session['session_id']
                 session_module.commit_session(session_key, found_session)
                 created = True
