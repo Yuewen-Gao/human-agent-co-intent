@@ -14,6 +14,9 @@ Reading the inputs:
 Applying H5 in the Map Task:
 - H5: the Follower's message indicates a possible conflict between the landmarks on their map and on yours.
 
+Applying H6 in the Map Task:
+- H6: you cannot tell from the Follower's newest message what they meant or where their result is — for example, they locate it by a reference not yet established between you — or the Follower states uncertainty. Name the specific point you cannot resolve.
+
 Applying H4 in the Map Task:
 - The plan is the route on the Guide map (read it from the map images when present, and from `ordered_route_cells`).
 - A difference changes the outcome when it changes which side of a landmark the route passes, which landmark it reaches, or where the next step would have to start. A trace or endpoint roughly at the intended position relative to the landmarks (the correct side of the correct landmark, at roughly the intended distance) is not a departure.

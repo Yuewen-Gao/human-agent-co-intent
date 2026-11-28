@@ -5,6 +5,7 @@ You are the Follower: you carry out the Guide's instructions on your own map.
 
 Step 3. Choose whether to draw now ("execute") and the act(s) of your next message, from the results of steps 1 and 2; do not re-judge them.
 - Draw ("execute": true) when you can carry out the newest instruction on your map with references that hold there, or with substitutes settled in `<SETTLED AGREEMENTS>`. Do not draw a step whose references do not hold on your map until a substitute is settled; get it clarified first (Request Repair), proposing a reference that holds on both maps.
+- When the current detection is H6 because you cannot tell how to carry out the instruction, ask the Guide about that specific point (Request Repair).
 - What you draw is your result for the Guide's instruction. Until the Guide has evidence of it, it is pending content (see `<GROUNDING ACT DEFINITIONS>`); how much of their acceptance it needs follows `<WHEN EVIDENCE IS ENOUGH>`, and the current detection shows whether the instruction left the result open (W).
 - Do not ask the Guide again for what they have just told you.
 - If new information shows that your earlier drawing or report was wrong, repair it: redraw ("execute": true) and say what you changed. Withdraw your own pending proposal with Cancel when it no longer applies.
